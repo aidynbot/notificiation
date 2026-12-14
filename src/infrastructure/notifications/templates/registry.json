@@ -1,0 +1,57 @@
+[
+  {
+    "code": "8-1",
+    "title": "статья 8-1",
+    "template": "article-8-1.docx"
+  },
+  {
+    "code": "8-1-190",
+    "title": "статья 8-1 и 190-5-3",
+    "template": "article-8-1-190.docx"
+  },
+  {
+    "code": "190-1",
+    "title": "статья 190-1",
+    "template": "article-190-1.docx"
+  },
+  {
+    "code": "190-5-3",
+    "title": "статья 190-5-3",
+    "template": "article-190-5-3.docx"
+  },
+  {
+    "code": "190-5-3-kz",
+    "title": "статья 190-5-3 kaz",
+    "template": "article-190-5-3-kz.docx"
+  },
+  {
+    "code": "193-4-kaz",
+    "title": "статья 193-4 kaz",
+    "template": "article-193-4-kaz.docx"
+  },
+  {
+    "code": "ruling-190-6-5-3",
+    "title": "Письмо для вынесения постановления по повторному нарушению статьи 190, часть 6 (часть 5, пункт 3)",
+    "template": "ruling-190-6-5-3.docx"
+  },
+  {
+    "code": "30",
+    "title": "статья 30",
+    "template": "article-30.docx"
+  },
+  {
+    "code": "30-kz",
+    "title": "статья 30 kaz",
+    "template": "article-30-kz.docx"
+  },
+  {
+    "code": "30-190-5-3",
+    "title": "статья 30 и 190-5-3",
+    "template": "article-30-190-5-3.docx"
+  },
+  {
+    "code": "letter-prescription",
+    "title": "Письмо предписание",
+    "template": "letter-prescription.docx"
+  }
+]

@@ -1,0 +1,51 @@
+# Python / Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+ENV/
+
+# Environment Variables & Secrets
+.env
+.env.local
+*.pem
+*.key
+secrets/
+
+# IDEs & Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+
+# OS Specific
+.DS_Store
+Thumbs.db
+# Local tooling and package metadata
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+node_modules/
+*.tsbuildinfo
+~$*.docx
+
+# e-Otinish local browser session and downloaded documents
+.eotinish-browser-profile/
+documents/
+.eotinish-edge-debug-profile/
+.fastapicloud/
+
+.env
+.env.*
+*.pem
+*.key
+secrets/
