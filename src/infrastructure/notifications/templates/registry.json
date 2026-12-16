@@ -5,9 +5,19 @@
     "template": "article-8-1.docx"
   },
   {
+    "code": "8-1-kz",
+    "title": "статья 8-1 (казахский)",
+    "template": "article-8-1-kz.docx"
+  },
+  {
     "code": "8-1-190",
     "title": "статья 8-1 и 190-5-3",
     "template": "article-8-1-190.docx"
+  },
+  {
+    "code": "8-1-190-5-3-kz",
+    "title": "статьи 8-1 и 190-5-3 (казахский)",
+    "template": "article-8-1-190-5-3-kz.docx"
   },
   {
     "code": "190-1",

@@ -62,7 +62,7 @@ npm run build
 
 - `GET /health` — состояние приложения.
 - `GET /notifications/articles` — список шаблонов для формы.
-- `GET /notifications/organization-name?identifier=...` — поиск организации по 12-значному ИИН/БИН через РСП.
+- `GET /notifications/organization-name?identifier=...` — поиск организации по 12-значному ИИН/БИН через бесплатные автоподсказки pk.uchet.kz.
 - `POST /notifications` — создание DOCX; имя файла включает название шаблона и организации.
 
 Интерактивная документация API: `/docs`.

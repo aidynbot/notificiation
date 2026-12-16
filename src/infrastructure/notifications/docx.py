@@ -39,7 +39,15 @@ REPEAT_NOTICE_SLOTS = frozenset(
     }
 )
 KAZAKH_NOTICE_SLOTS = SLOTS
-KAZAKH_NOTICE_CODES = frozenset({"190-5-3-kz", "193-4-kaz", "30-kz"})
+KAZAKH_NOTICE_CODES = frozenset(
+    {
+        "8-1-kz",
+        "8-1-190-5-3-kz",
+        "190-5-3-kz",
+        "193-4-kaz",
+        "30-kz",
+    }
+)
 PRESCRIPTION_SLOTS = frozenset(
     {
         "organization_name",

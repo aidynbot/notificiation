@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 type Article = { code: string; title: string };
 function Navigation() {
-  return <nav className="topbar"><a className="brand" href="/notifications">AutoRPA</a><div className="nav-links"><span className="nav-link active">Уведомления</span></div></nav>;
+  return <nav className="topbar"><a className="brand" href="/notifications">ADM DTZPP</a><div className="nav-links"><span className="nav-link active">Уведомления</span></div></nav>;
 }
 
 const today = new Date().toISOString().slice(0, 10);
@@ -17,14 +17,14 @@ function NotificationsPage() {
     if (prescription || repeatNotice || !/^\d{12}$/.test(identifier)) { setLookupStatus(""); return; }
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
-      setLookupStatus("Ищем наименование в РСП…");
+      setLookupStatus("Проверяем подсказку pk.uchet.kz…");
       try {
         const response = await fetch(`/notifications/organization-name?identifier=${encodeURIComponent(identifier)}`, { signal: controller.signal });
         const body = await response.json() as { organization_name?: string; detail?: string };
-        if (!response.ok) throw new Error(body.detail ?? "Не удалось найти наименование в РСП.");
-        if (body.organization_name) { setOrganizationName(body.organization_name); setLookupStatus("Наименование загружено из РСП. Его можно изменить."); }
+        if (!response.ok) throw new Error(body.detail ?? "Не удалось найти наименование на pk.uchet.kz.");
+        if (body.organization_name) { setOrganizationName(body.organization_name); setLookupStatus("Наименование загружено с pk.uchet.kz. Его можно изменить."); }
       } catch (error) {
-        if (!controller.signal.aborted) setLookupStatus(error instanceof Error ? error.message : "Не удалось получить наименование из РСП.");
+        if (!controller.signal.aborted) setLookupStatus(error instanceof Error ? error.message : "Не удалось получить наименование с pk.uchet.kz.");
       }
     }, 400);
     return () => { window.clearTimeout(timer); controller.abort(); };
@@ -40,7 +40,7 @@ function NotificationsPage() {
       const blob = await response.blob(); const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.style.display = "none"; link.download = response.headers.get("Content-Disposition")?.match(/filename\*=UTF-8''([^;]+)/)?.[1] ? decodeURIComponent(response.headers.get("Content-Disposition")!.match(/filename\*=UTF-8''([^;]+)/)![1]) : "notification.docx"; document.body.appendChild(link); link.click(); link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000); setStatus("Документ скачан.");
     } catch (error) { setStatus(error instanceof Error ? error.message : "Не удалось создать документ."); } finally { setBusy(false); }
   }
-  return <><Navigation/><main className="page narrow"><div className="eyebrow">AutoRPA · Документы</div><h1>Уведомления</h1><p className="subtitle">Заполните данные, чтобы сформировать DOCX по утверждённому шаблону.</p><form className="card form-card" onSubmit={(event) => void submit(event)}>
+  return <><Navigation/><main className="page narrow"><div className="eyebrow">ADM DTZPP · Документы</div><h1>Уведомления</h1><p className="subtitle">Заполните данные, чтобы сформировать DOCX по утверждённому шаблону.</p><form className="card form-card" onSubmit={(event) => void submit(event)}>
     <label>Шаблон<select value={article} onChange={(event) => setArticle(event.target.value)} required>{articles.map((item) => <option key={item.code} value={item.code}>{item.title}</option>)}</select></label>
     <label>Наименование организации<input name="organization_name" value={organizationName} onChange={(event) => setOrganizationName(event.target.value)} required maxLength={300}/></label>
     {!prescription && lookupStatus && <p className="status" role="status">{lookupStatus}</p>}

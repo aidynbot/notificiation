@@ -1,8 +1,8 @@
 import asyncio
+import json
 import os
 import re
 from datetime import date, time
-from html.parser import HTMLParser
 from pathlib import Path
 from typing import Annotated, Literal
 from urllib.parse import quote, urlencode
@@ -30,7 +30,7 @@ from src.domain.notifications import (
 from src.infrastructure.notifications.backend import ProcessNoticeBackend
 
 router = APIRouter(prefix="/notifications", tags=["notifications"])
-RSP_SEARCH_URL = "https://rsp.gov.kz/ru/rsp/search"
+PK_AUTOCOMPLETE_URL = "https://pk.uchet.kz/api/web/company/search/autocomplete/"
 PAGE = Path(__file__).resolve().parents[1] / "web" / "static" / "index.html"
 DOCX_MEDIA_TYPE = (
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -55,83 +55,33 @@ def get_notice_service() -> NoticeService:
     return _service
 
 
-class _RSPResultsParser(HTMLParser):
-    """Extract visible cells from the RSP results table."""
-
-    def __init__(self, hidden_classes: set[str] | None = None) -> None:
-        super().__init__()
-        self.hidden_classes = hidden_classes or set()
-        self.in_results = False
-        self.table_depth = 0
-        self.in_row = False
-        self.in_cell = False
-        self.hidden_depth = 0
-        self.hidden_tags: list[str] = []
-        self.cells: list[str] = []
-        self.cell_text = ""
-        self.rows: list[list[str]] = []
-
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        attributes = dict(attrs)
-        is_results_table = "table" in (attributes.get("class") or "").split()
-        if tag == "table" and (self.in_results or is_results_table):
-            self.in_results = True
-            self.table_depth += 1
-        elif self.in_results and tag == "tr":
-            self.in_row = True
-            self.cells = []
-        elif self.in_row and tag in {"td", "th"}:
-            self.in_cell = True
-            self.cell_text = ""
-        elif self.in_cell and tag in {"span", "div"} and (
-            "display:none" in (attributes.get("style") or "").replace(" ", "").lower()
-            or bool(self.hidden_classes.intersection((attributes.get("class") or "").split()))
-        ):
-            self.hidden_depth += 1
-            self.hidden_tags.append(tag)
-
-    def handle_endtag(self, tag: str) -> None:
-        if tag in {"td", "th"} and self.in_cell:
-            self.cells.append(" ".join(self.cell_text.split()))
-            self.in_cell = False
-        elif tag == "tr" and self.in_row:
-            if self.cells:
-                self.rows.append(self.cells)
-            self.in_row = False
-        elif tag in self.hidden_tags:
-            self.hidden_tags.remove(tag)
-            self.hidden_depth -= 1
-        elif tag == "table" and self.table_depth:
-            self.table_depth -= 1
-            if not self.table_depth:
-                self.in_results = False
-
-    def handle_data(self, data: str) -> None:
-        if self.in_cell and not self.hidden_depth:
-            self.cell_text += data
-
-
-def _lookup_rsp_name(identifier: str) -> str | None:
-    url = f"{RSP_SEARCH_URL}?{urlencode({'q': identifier})}"
-    request = Request(url, headers={"User-Agent": "AutoRPA/1.0"})
+def _lookup_pk_name(identifier: str) -> str | None:
+    query = urlencode({"value": identifier})
+    url = f"{PK_AUTOCOMPLETE_URL}?{query}"
+    request = Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (compatible; AutoRPA/1.0)",
+            "Accept": "application/json",
+            "Accept-Language": "ru-RU,ru;q=0.9",
+        },
+    )
     with urlopen(request, timeout=12) as response:
         if response.status >= 400:
-            raise RuntimeError("РСП вернул ошибку.")
-        html = response.read(3_000_000).decode("utf-8", errors="replace")
-    hidden_classes = set(
-        re.findall(
-            r"\.([a-zA-Z_][\w-]*)\s*\{\s*display\s*:\s*none\s*;?\s*\}",
-            html,
-            flags=re.IGNORECASE,
-        )
-    )
-    parser = _RSPResultsParser(hidden_classes)
-    parser.feed(html)
-    for cells in parser.rows:
-        if len(cells) < 2:
+            raise RuntimeError("Учет.ПК вернул ошибку.")
+        payload = json.loads(response.read(1_000_000).decode("utf-8"))
+    suggestions = payload if isinstance(payload, list) else [payload]
+    for suggestion in suggestions:
+        if not isinstance(suggestion, dict):
             continue
-        if re.sub(r"\D", "", cells[1]) == identifier and cells[2]:
-            return cells[2][:300]
+        found_identifier = suggestion.get("bin") or suggestion.get("iin") or suggestion.get("iin_bin")
+        name = suggestion.get("name_ru") or suggestion.get("name_kz")
+        if (
+            str(found_identifier or "") == identifier
+            and isinstance(name, str)
+            and name.strip()
+        ):
+            return name.strip()[:300]
     return None
 
 
@@ -140,13 +90,13 @@ async def lookup_organization_name(identifier: str) -> dict[str, str]:
     if not re.fullmatch(r"\d{12}", identifier):
         raise HTTPException(status_code=422, detail="ИИН/БИН должен содержать 12 цифр.")
     try:
-        name = await asyncio.to_thread(_lookup_rsp_name, identifier)
+        name = await asyncio.to_thread(_lookup_pk_name, identifier)
     except Exception as exc:
         raise HTTPException(
-            status_code=502, detail="Не удалось получить данные из РСП."
+            status_code=502, detail="Не удалось получить подсказку с pk.uchet.kz."
         ) from exc
     if name is None:
-        raise HTTPException(status_code=404, detail="Организация с таким ИИН/БИН не найдена в РСП.")
+        raise HTTPException(status_code=404, detail="Организация с таким ИИН/БИН не найдена на pk.uchet.kz.")
     return {"organization_name": name}
 
 
